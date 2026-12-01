@@ -1,3 +1,5 @@
+# https://adventofcode.com/2026/day/1
+
 from collections import Counter
 from math import prod
 
