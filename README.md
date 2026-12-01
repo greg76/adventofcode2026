@@ -1,0 +1,14 @@
+# Advent of Code 2026
+
+```text
+        *
+       /_\          (             )
+      /o  \          `--(_   _)--'
+     /_  o_\              Y-Y
+    /  o    \            /@@ \
+   /_o____o__\          /     \
+       ||               `--'.  \             ,
+   [__]||[__]               |   `.__________/)
+```
+
+This is where I share my [Advent of Code 2026](https://adventofcode.com/2026) solutions. I’m using the puzzles to dust off my Python skills, try out newer Python features where they fit, and learn Go along the way. I’m a bit rusty, so I’m taking my time with the puzzles. My goal is to get better at writing idiomatic code in both languages.
