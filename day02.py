@@ -1,3 +1,5 @@
+# https://adventofcode.com/2026/day/2
+
 from collections import Counter
 
 ptn = "roygbv"
