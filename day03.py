@@ -3,6 +3,14 @@
 import re
 
 
+def parse_rows(rows: str) -> list[tuple[int, int]]:
+    map = [line.strip() for line in rows.strip().splitlines()]
+    coords = [
+        (m.start(), y) for y, line in enumerate(map) for m in re.finditer("#", line)
+    ]
+    return coords
+
+
 # grid aligned squares
 def count_aligned_squares(map_str: str) -> int:
     map = map_str.strip().splitlines()
@@ -60,13 +68,10 @@ assert (
 
 
 # rotated squares
-def count_rotated_squares(map_str: str) -> int:
-    map = map_str.strip().splitlines()
+def count_rotated_squares(rows: str) -> int:
+    tree_coords = parse_rows(rows)
+    trees = set(tree_coords)
     squares = 0
-
-    tree_coords = [
-        (m.start(), y) for y, line in enumerate(map) for m in re.finditer("#", line)
-    ]
 
     for i, t1 in enumerate(tree_coords[:-1]):
         for t2 in tree_coords[i + 1 :]:
@@ -75,7 +80,7 @@ def count_rotated_squares(map_str: str) -> int:
                 dy = t2[1] - t1[1]
                 t3 = (t2[0] - dy, t2[1] + dx)
                 t4 = (t1[0] - dy, t1[1] + dx)
-                if t3 in tree_coords and t4 in tree_coords:
+                if t3 in trees and t4 in trees:
                     squares += 1
     return squares
 
@@ -86,24 +91,24 @@ assert squares == 1281
 
 assert (
     count_rotated_squares("""
-#######
-#######
-#######
-#######
-#######
-#######
-#######
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
 """)
     == 196
 )
 
 assert (
     count_rotated_squares("""
-#.###
-.##.#
-##.##
-.#.#.
-.##.#
+        #.###
+        .##.#
+        ##.##
+        .#.#.
+        .##.#
 """)
     == 5
 )
