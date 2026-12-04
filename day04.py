@@ -29,8 +29,7 @@ def get_instructions(barcode: str) -> str:
 
 
 def get_shortest_length(barcode: str) -> int:
-
-    for ptn_len in range(6, len(barcode)):
+    for ptn_len in range(1, len(barcode) + 1):
         for shift in range(ptn_len):
             colors = set(barcode[shift::ptn_len])
             colors.discard("?")
@@ -58,15 +57,6 @@ def main():
         print(
             f"instruction length for a merged single barcode: {get_shortest_length(barcode)=}"
         )
-
-
-def asserts():
-    assert len(get_instructions("???")) == 1
-    assert len(get_instructions("??b?????")) == 1
-    assert len(get_instructions("?rv")) == 2
-    assert len(get_instructions("rgbrgbrgbr")) == 3
-    assert len(get_instructions("??bg?v??")) == 4
-    assert len(get_instructions("o??v???y")) == 5
 
 
 if __name__ == "__main__":

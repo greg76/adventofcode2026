@@ -1,0 +1,19 @@
+from pathlib import Path
+
+from day04 import get_instructions, get_shortest_length
+
+assert len(get_instructions("???")) == 1
+assert len(get_instructions("??b?????")) == 1
+assert len(get_instructions("?rv")) == 2
+assert len(get_instructions("rgbrgbrgbr")) == 3
+assert len(get_instructions("??bg?v??")) == 4
+assert len(get_instructions("o??v???y")) == 5
+
+assert get_shortest_length(
+    "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+) == 16
+
+input_path = Path(__file__).with_name("day04.txt")
+if input_path.is_file():
+    barcodes = input_path.read_text().splitlines()
+    assert sum(get_shortest_length(barcode.strip()) for barcode in barcodes) == 8039
