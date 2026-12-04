@@ -1,31 +1,6 @@
 # https://adventofcode.com/2026/day/4
 
-import re
-from itertools import product
-
-
-def produce_barcode(instructions, length: int) -> str:
-    core = "".join(instructions)
-    repeat = length // len(instructions) + 1
-    return (core * repeat)[:length]
-
-
-def get_instructions(barcode: str) -> str:
-    barcode = barcode.replace("?", ".")
-    detected_instructions = barcode.replace(".", "")
-    unique_instructions = set(detected_instructions)
-    if len(unique_instructions) == 0:
-        return "r"
-    if len(unique_instructions) == 1:
-        return unique_instructions.pop()
-    for instruction_length in range(2, len(barcode) + 1):
-        all_combos = product(unique_instructions, repeat=instruction_length)
-        for instructions in all_combos:
-            new_barcode = produce_barcode(instructions, len(barcode))
-            m = re.match(barcode, new_barcode)
-            if m:
-                return "".join(instructions)
-    return ""
+from pathlib import Path
 
 
 def get_shortest_length(barcode: str) -> int:
@@ -40,23 +15,15 @@ def get_shortest_length(barcode: str) -> int:
     return 0
 
 
-def main():
+def main() -> None:
+    input_path = Path(__file__).with_name("day04.txt")
+    barcodes = [line.strip() for line in input_path.read_text().splitlines()]
 
-    instructions_length = 0
-    with open("day04.txt") as f:
-        for line in f:
-            barcode = line.strip()
-            instruction = get_instructions(barcode)
-            instructions_length += len(instruction)
+    total_length = sum(map(get_shortest_length, barcodes))
+    merged_length = get_shortest_length("".join(barcodes))
 
-    print(f"total instrucntion length for all barcodes: {instructions_length}")
-
-    with open("day04.txt") as f:
-        lines = [line.strip() for line in f]
-        barcode = "".join(lines)
-        print(
-            f"instruction length for a merged single barcode: {get_shortest_length(barcode)=}"
-        )
+    print(f"Total instruction length for all barcodes: {total_length}")
+    print(f"Instruction length for the merged barcode: {merged_length}")
 
 
 if __name__ == "__main__":
