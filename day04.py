@@ -4,14 +4,14 @@ from pathlib import Path
 
 
 def get_shortest_length(barcode: str) -> int:
-    for ptn_len in range(1, len(barcode) + 1):
-        for shift in range(ptn_len):
-            colors = set(barcode[shift::ptn_len])
+    for pattern_length in range(1, len(barcode) + 1):
+        for offset in range(pattern_length):
+            colors = set(barcode[offset::pattern_length])
             colors.discard("?")
             if len(colors) > 1:
                 break
         else:
-            return ptn_len
+            return pattern_length
     return 0
 
 
