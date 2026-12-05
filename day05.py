@@ -3,6 +3,7 @@
 from collections import deque
 from pathlib import Path
 
+PRESSES = 3
 MAX_DISPLAY_VALUE = 9999
 
 
@@ -26,9 +27,9 @@ def apply_button(value: int, button: str) -> int:
         return value * 10 + int(button)
 
 
-def get_values_for_presses(buttons: list[str], presses: int) -> set[int]:
+def get_values_for_presses(buttons: list[str], press_count: int) -> set[int]:
     values = {0}
-    for _ in range(presses):
+    for _ in range(press_count):
         values = {apply_button(value, button) for value in values for button in buttons}
     return values
 
@@ -53,10 +54,8 @@ def main():
     buttons = [button.strip("[] ") for button in input_path.read_text().strip().split()]
     print(f"buttons({len(buttons)}): {', '.join(buttons)}")
 
-    presses = 3
-
-    total = sum(get_values_for_presses(buttons, presses))
-    print(f"sum after {presses} presses= {total}")
+    total = sum(get_values_for_presses(buttons, PRESSES))
+    print(f"sum after {PRESSES} presses= {total}")
 
     sum_of_all_values = sum(get_all_values(buttons))
     print(f"{sum_of_all_values= }")

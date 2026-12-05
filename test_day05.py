@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from day05 import apply_button, get_all_values, get_values_for_presses
+from day05 import PRESSES, apply_button, get_all_values, get_values_for_presses
 
 examples = """
 1: [9][oct][bksp]
@@ -60,5 +60,5 @@ assert sum(get_all_values(sorted(example_buttons))) == 35332647
 input_path = Path(__file__).with_name("day05.txt")
 if input_path.is_file():
     input_buttons = [button.strip("[] ") for button in input_path.read_text().split()]
-    assert sum(get_values_for_presses(input_buttons, presses=3)) == 18827
+    assert sum(get_values_for_presses(input_buttons, PRESSES)) == 18827
     assert sum(get_all_values(input_buttons)) == 40752998
