@@ -1,44 +1,39 @@
 # https://adventofcode.com/2026/day/5
 
 from collections import deque
-from itertools import product
 from pathlib import Path
+
+MAX_DISPLAY_VALUE = 9999
 
 
 def apply_button(value: int, button: str) -> int:
-    new_value = 0
     if button[0] == "/":
         number = int(button[1:])
-        new_value = value // number
+        return value // number
     elif button[0] == "*":
         number = int(button[1:])
-        new_value = value * number
+        return value * number
     elif "->" in button:
         members = button.split("->")
         new_str = str(value).replace(members[0], members[1])
-        new_value = int(new_str)
+        return int(new_str)
     elif button == "oct":
         new_str = oct(value)[2:]
-        new_value = int(new_str)
+        return int(new_str)
     elif button == "bksp":
-        new_value = value // 10
+        return value // 10
     else:
-        try:
-            number = int(button)
-        except ValueError:
-            print(f"Not supported button type: {button}")
-        else:
-            new_value = number if value == 0 else value * 10 + number
-    return new_value
+        return value * 10 + int(button)
 
 
-def get_value(buttons: tuple[str, ...]) -> int:
-    value = 0
-    for button in buttons:
-        value = apply_button(value, button)
-    return value
+def get_values_for_presses(buttons: list[str], presses: int) -> set[int]:
+    values = {0}
+    for _ in range(presses):
+        values = {apply_button(value, button) for value in values for button in buttons}
+    return values
 
-def get_all_values(buttons: list[str]) -> set:
+
+def get_all_values(buttons: list[str]) -> set[int]:
     visited = {0}
     queue = deque([0])
 
@@ -46,9 +41,7 @@ def get_all_values(buttons: list[str]) -> set:
         current = queue.popleft()
         for button in buttons:
             result = apply_button(current, button)
-            if result > 9999:
-                continue
-            if result not in visited:
+            if result <= MAX_DISPLAY_VALUE and result not in visited:
                 visited.add(result)
                 queue.append(result)
 
@@ -58,16 +51,15 @@ def get_all_values(buttons: list[str]) -> set:
 def main():
     input_path = Path(__file__).with_name("day05.txt")
     buttons = [button.strip("[] ") for button in input_path.read_text().strip().split()]
-    print("buttons: ", ", ".join(buttons))
-    combos = list(product(buttons, repeat=3))
-    print(f"{len(buttons)=} {len(combos)=}")
+    print(f"buttons({len(buttons)}): {', '.join(buttons)}")
 
-    unique_results = {get_value(combo) for combo in combos}
-    total = sum(unique_results)
-    print(f"{total=}")
+    presses = 3
+
+    total = sum(get_values_for_presses(buttons, presses))
+    print(f"sum after {presses} presses= {total}")
 
     sum_of_all_values = sum(get_all_values(buttons))
-    print(f"{sum_of_all_values=}")
+    print(f"{sum_of_all_values= }")
 
 
 if __name__ == "__main__":

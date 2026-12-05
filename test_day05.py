@@ -1,7 +1,6 @@
-from itertools import product
 from pathlib import Path
 
-from day05 import get_all_values, get_value
+from day05 import apply_button, get_all_values, get_values_for_presses
 
 examples = """
 1: [9][oct][bksp]
@@ -32,6 +31,13 @@ def parse_buttons(button_list: str) -> tuple[str, ...]:
     return tuple(tag.strip("[] ") for tag in button_list.split("]["))
 
 
+def get_value(buttons: tuple[str, ...]) -> int:
+    value = 0
+    for button in buttons:
+        value = apply_button(value, button)
+    return value
+
+
 total = 0
 example_buttons: set[str] = set()
 
@@ -39,23 +45,20 @@ for example in examples:
     result_str, button_str = example.split(":")
     buttons = parse_buttons(button_str)
     example_buttons.update(buttons)
-    print(result_str, button_str, buttons)
+    print(f"{result_str}\t{button_str}")
     value = get_value(buttons)
     try:
         assert value == int(result_str)
     except AssertionError:
-        print(example, get_value(parse_buttons(button_str)))
+        print(example, value)
     else:
         total += value
 
-print(f"{total=}")
 assert total == 4268
 assert sum(get_all_values(sorted(example_buttons))) == 35332647
 
 input_path = Path(__file__).with_name("day05.txt")
 if input_path.is_file():
     input_buttons = [button.strip("[] ") for button in input_path.read_text().split()]
-    assert (
-        sum({get_value(combo) for combo in product(input_buttons, repeat=3)}) == 18827
-    )
+    assert sum(get_values_for_presses(input_buttons, presses=3)) == 18827
     assert sum(get_all_values(input_buttons)) == 40752998
