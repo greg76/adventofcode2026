@@ -24,7 +24,11 @@ class Between:
     second: str
 
 
-def parse_line(line: str) -> tuple[str, At | Offset | Between]:
+Ref = At | Offset | Between
+Graph = dict[str, list[Ref]]
+
+
+def parse_line(line: str) -> tuple[str, Ref]:
     line = line.strip()
     if match := re.fullmatch(r"([A-Z]+) is at (\d+),(\d+)", line):
         name, x, y = match.groups()
@@ -41,8 +45,8 @@ def parse_line(line: str) -> tuple[str, At | Offset | Between]:
     raise ValueError(f"Invalid map line: {line!r}")
 
 
-def resolve(graph: dict[str, At | Offset | Between], name: str) -> tuple[int, int]:
-    match graph[name]:
+def resolve(graph: Graph, name: str) -> tuple[int, int]:
+    match graph[name][-1]:
         case At(x, y):
             return x, y
         case Offset(reference, dx, dy):
@@ -56,13 +60,13 @@ def resolve(graph: dict[str, At | Offset | Between], name: str) -> tuple[int, in
 
 def main() -> None:
     input_path = Path(__file__).with_name("day07.txt")
-    graph = dict(
-        parse_line(line) for line in input_path.read_text().splitlines() if line.strip()
-    )
+    graph: Graph = {}
+    for line in input_path.read_text().splitlines():
+        if line.strip():
+            name, ref = parse_line(line)
+            graph.setdefault(name, []).append(ref)
 
     print(f"SHOVEL @ {resolve(graph, 'SHOVEL')}")
-
-    # print(f"X @ {resolve(graph, 'X')}") this breaks due to broken references
 
 
 if __name__ == "__main__":

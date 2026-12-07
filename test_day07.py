@@ -11,16 +11,16 @@ F is at 9960,13817
 D is between E and B
 """.strip()
 
-graph = dict(parse_line(line) for line in example.splitlines())
+graph = {name: [ref] for name, ref in map(parse_line, example.splitlines())}
 assert graph == {
-    "A": At(10606, 13707),
-    "B": Offset("A", 17, -161),
-    "C": Offset("D", -91, 60),
-    "E": At(10379, 13888),
-    "G": Offset("H", 0, 0),
-    "SHOVEL": Between("F", "C"),
-    "F": At(9960, 13817),
-    "D": Between("E", "B"),
+    "A": [At(10606, 13707)],
+    "B": [Offset("A", 17, -161)],
+    "C": [Offset("D", -91, 60)],
+    "E": [At(10379, 13888)],
+    "G": [Offset("H", 0, 0)],
+    "SHOVEL": [Between("F", "C")],
+    "F": [At(9960, 13817)],
+    "D": [Between("E", "B")],
 }
 
 assert resolve(graph, "A") == (10606, 13707)
