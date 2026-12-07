@@ -1,57 +1,63 @@
 # https://adventofcode.com/2026/day/6
 
-from collections import deque
+from collections import defaultdict, deque
 from math import isqrt
 from pathlib import Path
 
+Graph = dict[int, set[int]]
 
-def get_distances(graph: dict, from_id: int) -> dict:
+
+def get_distances(graph: Graph, from_id: int) -> dict[int, int]:
     distances = {from_id: 0}
     queue = deque([from_id])
 
     while queue:
-        v = queue.popleft()
-        for u in graph[v]:
-            if u not in distances:
-                distances[u] = distances[v] + 1
-                queue.append(u)
+        node = queue.popleft()
+        for neighbour in graph[node]:
+            if neighbour not in distances:
+                distances[neighbour] = distances[node] + 1
+                queue.append(neighbour)
 
     return distances
 
 
-def build_graph(graph_str: str) -> dict:
-    graph = {}
+def build_graph(graph_str: str) -> Graph:
+    graph = defaultdict(set)  # creates empty set when accessing a missing key
     for line in graph_str.splitlines():
-        from_str, to_str = line.split("-")
+        from_str, neighbours_str = line.split("-")
         from_id = int(from_str)
-        to_ids = {int(to_node) for to_node in to_str.split(",")}
-        if from_id in graph:
-            graph[from_id].update(to_ids)
-        else:
-            graph[from_id] = to_ids
-        for to_id in to_ids:
-            if to_id in graph:
-                graph[to_id].add(from_id)
-            else:
-                graph[to_id] = {from_id}
-    return graph
+        for to_str in neighbours_str.split(","):
+            to_id = int(to_str)
+            graph[from_id].add(to_id)
+            graph[to_id].add(from_id)
+    return dict(graph)
 
 
-def find_middle(graph: dict) -> int:
-    corners = [node for node, edges in graph.items() if len(edges) == 2]
-
-    d1 = get_distances(graph, corners[0])
-    corner_dists = {corner: d1[corner] for corner in corners}
-    neighbour_corner = sorted(corner_dists.items(), key=lambda item: item[1])[1][0]
-
-    d2 = get_distances(graph, neighbour_corner)
+def find_middle(graph: Graph) -> int:
+    first_corner, *other_corners = (
+        node for node, neighbours in graph.items() if len(neighbours) == 2
+    )
+    distances_from_first = get_distances(graph, first_corner)
+    adjacent_corner = min(other_corners, key=distances_from_first.__getitem__)
+    distances_from_adjacent = get_distances(graph, adjacent_corner)
 
     width = isqrt(len(graph))
+    # The center is width - 1 steps from each of these adjacent corners.
+    # (true for a n*n grid graph)
+    distance_to_middle = width - 1
 
-    return next(node for node in graph if d1[node] == d2[node] == width - 1)
+    middle_id = next(
+        node
+        for node in graph
+        if distances_from_first[node]
+        == distances_from_adjacent[node]
+        == distance_to_middle
+    )
+
+    return middle_id
 
 
-def main():
+def main() -> None:
     input_path = Path(__file__).with_name("day06.txt")
     graph = build_graph(input_path.read_text().strip())
     middle = find_middle(graph)
