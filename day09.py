@@ -2,61 +2,51 @@
 
 from pathlib import Path
 
-TRACES = {"TR": "L", "TB": "|", "TL": "J", "LR": "-", "BL": "7", "BR": "F"}
+# letters in the key must be in alphabetical order
+TRACES = {"RT": "L", "BT": "|", "LT": "J", "LR": "-", "BL": "7", "BR": "F"}
+
+# Each rule gives a direction, its offset, and the tiles that connect back.
+NEIGHBOUR_RULES = (
+    ("T", 0, -1, "|F7"),
+    ("R", 1, 0, "-J7"),
+    ("B", 0, 1, "|LJ"),
+    ("L", -1, 0, "-FL"),
+)
 
 BASE_PRINT_TIME_US = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
 COLUMN_WEIGHT = 1000
 
 
-def resolve(map_str: str):
-
+def resolve(map_str: str) -> list[list[str]]:
     elfmap = [list(line) for line in map_str.strip().splitlines()]
     h = len(elfmap)
     w = len(elfmap[0])
     changed = True
     while changed:
         changed = False
-        for y in range(h):
+        for y, row in enumerate(elfmap):
             for x in range(w):
-                if elfmap[y][x] != ".":
-                    continue
+                if row[x] == ".":
+                    required = []
+                    unknown = []
+                    for direction, dx, dy, connecting_tiles in NEIGHBOUR_RULES:
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h:
+                            tile = elfmap[ny][nx]
+                            if tile == ".":
+                                unknown.append(direction)
+                            elif tile in connecting_tiles:
+                                required.append(direction)
 
-                neighbours = {
-                    direction: elfmap[y + dy][x + dx]
-                    for direction, dx, dy in (
-                        ("T", 0, -1),
-                        ("R", 1, 0),
-                        ("B", 0, 1),
-                        ("L", -1, 0),
-                    )
-                    if 0 <= x + dx < w and 0 <= y + dy < h
-                }
+                    if len(required) == 2:
+                        connections = required
+                    elif len(required) + len(unknown) == 2:
+                        connections = required + unknown
+                    else:
+                        continue
 
-                required = []
-                possible = []
-                # This order matches the direction pairs in TRACES.
-                for direction, connecting_tiles in (
-                    ("T", "|F7"),
-                    ("B", "|LJ"),
-                    ("L", "-FL"),
-                    ("R", "-J7"),
-                ):
-                    tile = neighbours.get(direction)
-                    if tile == ".":
-                        possible.append(direction)
-                    elif tile is not None and tile in connecting_tiles:
-                        required.append(direction)
-                        possible.append(direction)
-
-                if len(required) == 2:
-                    key = "".join(required)
-                elif len(possible) == 2:
-                    key = "".join(possible)
-                else:
-                    continue
-
-                elfmap[y][x] = TRACES[key]
-                changed = True
+                    row[x] = TRACES["".join(sorted(connections))]
+                    changed = True
 
     return elfmap
 
@@ -69,11 +59,6 @@ def print_duration(elfmap: list[list[str]]) -> int:
             position_factor = 1 + y + COLUMN_WEIGHT * x
             total += BASE_PRINT_TIME_US.get(tile, 0) * position_factor
     return total
-
-
-def printmap(elfmap: list[list[str]]):
-    for line in elfmap:
-        print("".join(line))
 
 
 def main() -> None:
